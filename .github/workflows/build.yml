@@ -31,8 +31,19 @@ jobs:
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Ver plataformas
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -E "platforms;android-3[567]" | head -10 || true
+
       - name: Build debug (F-Droid, sin secretos)
-        run: cd levyra && ./gradlew --no-daemon -PlevyraFdroidBuild=true :app:assembleDebug
+        env:
+          GRADLE_OPTS: "-Xmx3g"
+        run: |
+          cd levyra
+          ./gradlew --no-daemon --stacktrace --console=plain \
+            -Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvmargs=-Xmx3g \
+            -PlevyraFdroidBuild=true :app:assembleDebug
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
