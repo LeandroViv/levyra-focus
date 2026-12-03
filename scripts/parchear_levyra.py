@@ -38,6 +38,41 @@ parchear(
     "                false\n            )",
 )
 
+# AUTOPLAY de links compartidos: Levyra abre un dialogo con "Play"; con
+# levyra.autoplay=true se reproduce solo (lo manda Vera).
+modelo = raiz / "app/src/main/java/com/luc4n3x/levyra/feature/sharedmedia/SharedMediaModels.kt"
+texto = modelo.read_text(encoding="utf-8")
+viejo = "    val bulkUnrecognized: Int = 0\n)"
+nuevo = "    val bulkUnrecognized: Int = 0,\n    val autoPlay: Boolean = false\n)"
+assert viejo in texto, "modelo SharedMediaRequest no encontrado"
+modelo.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
+cambios += 1
+
+launch = raiz / "app/src/main/java/com/luc4n3x/levyra/LevyraLaunchActions.kt"
+texto = launch.read_text(encoding="utf-8")
+viejo = "                pendingSharedMedia.value = request"
+nuevo = ("                pendingSharedMedia.value = request.copy(\n"
+         "                    autoPlay = intent.getBooleanExtra(\"levyra.autoplay\", false)\n"
+         "                )")
+assert viejo in texto, "LevyraLaunchActions no encontrado"
+launch.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
+cambios += 1
+
+vm = raiz / "app/src/main/java/com/luc4n3x/levyra/viewmodel/LevyraViewModel.kt"
+texto = vm.read_text(encoding="utf-8")
+viejo = ("            result.onSuccess { preview ->\n"
+         "                _state.update { it.copy(sharedMediaPreview = preview) }\n"
+         "            }.onFailure { error ->")
+nuevo = ("            result.onSuccess { preview ->\n"
+         "                _state.update { it.copy(sharedMediaPreview = preview) }\n"
+         "                if (preview.request.autoPlay && preview.tracks.isNotEmpty()) {\n"
+         "                    playSharedMedia()\n"
+         "                }\n"
+         "            }.onFailure { error ->")
+assert viejo in texto, "LevyraViewModel onSuccess no encontrado"
+vm.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
+cambios += 1
+
 # Se deja compileSdk/targetSdk como vienen (37): las dependencias lo piden.
 
 if cambios < 3:
