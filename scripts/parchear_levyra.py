@@ -73,6 +73,31 @@ assert viejo in texto, "LevyraViewModel onSuccess no encontrado"
 vm.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
 cambios += 1
 
+# MEDIA_PLAY_FROM_SEARCH: que Levyra busque en YouTube Music y reproduzca.
+launch = raiz / "app/src/main/java/com/luc4n3x/levyra/LevyraLaunchActions.kt"
+texto = launch.read_text(encoding="utf-8")
+if "SharedMediaKind" not in texto:
+    texto = texto.replace(
+        "import com.luc4n3x.levyra.feature.sharedmedia.SharedMediaRequest",
+        "import com.luc4n3x.levyra.feature.sharedmedia.SharedMediaKind\n"
+        "import com.luc4n3x.levyra.feature.sharedmedia.SharedMediaRequest")
+viejo = "    fun consumeFrom(intent: Intent?) {\n        intent ?: return"
+nuevo = ("    fun consumeFrom(intent: Intent?) {\n"
+         "        intent ?: return\n"
+         "        if (intent.action == \"android.media.action.MEDIA_PLAY_FROM_SEARCH\") {\n"
+         "            val q = intent.getStringExtra(android.app.SearchManager.QUERY)\n"
+         "                ?: intent.getStringExtra(\"query\") ?: \"\"\n"
+         "            if (q.isNotBlank()) {\n"
+         "                pendingSharedMedia.value = SharedMediaRequest(\n"
+         "                    rawText = q, url = \"\", kind = SharedMediaKind.Search,\n"
+         "                    query = q, autoPlay = true)\n"
+         "                intent.action = null\n"
+         "                return\n"
+         "            }\n"
+         "        }")
+assert viejo in texto, "consumeFrom no encontrado"
+launch.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
+
 # Marca de version para saber si el APK instalado tiene el autoplay.
 props = raiz / "gradle.properties"
 texto = props.read_text(encoding="utf-8")
