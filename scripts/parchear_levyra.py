@@ -38,12 +38,7 @@ parchear(
     "                false\n            )",
 )
 
-# El CI instala android-36; compileSdk 37 no siempre esta disponible.
-build = raiz / "app/build.gradle.kts"
-texto = build.read_text(encoding="utf-8")
-texto = texto.replace("compileSdk = 37", "compileSdk = 36")
-texto = texto.replace("targetSdk = 37", "targetSdk = 36")
-build.write_text(texto, encoding="utf-8")
+# Se deja compileSdk/targetSdk como vienen (37): las dependencias lo piden.
 
 if cambios < 3:
     raise SystemExit("no se aplicaron todos los parches (%d)" % cambios)
