@@ -73,6 +73,33 @@ assert viejo in texto, "LevyraViewModel onSuccess no encontrado"
 vm.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
 cambios += 1
 
+# Marca de version para saber si el APK instalado tiene el autoplay.
+props = raiz / "gradle.properties"
+texto = props.read_text(encoding="utf-8")
+texto = texto.replace("levyraVersionName=3.2.8", "levyraVersionName=3.2.8-autoplay")
+props.write_text(texto, encoding="utf-8")
+
+# Log para diagnosticar por logcat.
+launch = raiz / "app/src/main/java/com/luc4n3x/levyra/LevyraLaunchActions.kt"
+texto = launch.read_text(encoding="utf-8")
+viejo = "                pendingSharedMedia.value = request.copy(\n"
+nuevo = ("                android.util.Log.i(\"VeraAutoplay\", \"extra=\" +\n"
+         "                    intent.getBooleanExtra(\"levyra.autoplay\", false))\n"
+         "                pendingSharedMedia.value = request.copy(\n")
+assert viejo in texto
+launch.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
+
+vm = raiz / "app/src/main/java/com/luc4n3x/levyra/viewmodel/LevyraViewModel.kt"
+texto = vm.read_text(encoding="utf-8")
+viejo = ("                _state.update { it.copy(sharedMediaPreview = preview) }\n"
+         "                if (preview.request.autoPlay && preview.tracks.isNotEmpty()) {")
+nuevo = ("                _state.update { it.copy(sharedMediaPreview = preview) }\n"
+         "                android.util.Log.i(\"VeraAutoplay\", \"tracks=\" +\n"
+         "                    preview.tracks.size + \" auto=\" + preview.request.autoPlay)\n"
+         "                if (preview.request.autoPlay && preview.tracks.isNotEmpty()) {")
+assert viejo in texto
+vm.write_text(texto.replace(viejo, nuevo, 1), encoding="utf-8")
+
 # Se deja compileSdk/targetSdk como vienen (37): las dependencias lo piden.
 
 if cambios < 3:
