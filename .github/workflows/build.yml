@@ -52,7 +52,9 @@ jobs:
         run: |
           cd levyra
           ./gradlew --no-daemon --stacktrace --console=plain \
-            -Dorg.gradle.jvmargs=-Xmx3g -Dkotlin.daemon.jvmargs=-Xmx3g \
+            -Dorg.gradle.jvmargs=-Xmx3g \
+            -Dkotlin.compiler.execution.strategy=in-process \
+            -Dorg.gradle.parallel=false --max-workers=2 \
             -PlevyraFdroidBuild=true :app:assembleDebug
 
       - name: Subir APK
